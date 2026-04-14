@@ -1,0 +1,107 @@
+neocortex-agent/
+├── .env.example
+├── docker-compose.yml
+├── Dockerfile
+├── requirements.txt
+├── README.md
+├── src/
+│   ├── __init__.py
+│   ├── config/
+│   │   └── settings.py
+│   ├── core/
+│   │   ├── __init__.py
+│   │   ├── contracts.py          # Pydantic-схемы потоков данных
+│   │   └── agent_state.py        # TypedDict для LangGraph
+│   ├── blocks/
+│   │   ├── __init__.py
+│   │   ├── b1_sensory.py         # Сенсорный вход + У-Син
+│   │   ├── b3_shadow.py          # Генератор Тени
+│   │   ├── b4_aqal.py            # Интегральный анализ
+│   │   ├── b5_synthesis.py       # Синтез + Anti-Paralysis
+│   │   └── b7_vcs.py             # Версионирование состояний
+│   ├── graph/
+│   │   ├── __init__.py
+│   │   └── neocortex_graph.py    # Сборка графа LangGraph
+│   └── utils/
+│       ├── __init__.py
+│       └── llm_router.py         # Абстракция для LLM-вызовов
+├── snapshots/                    # Авто-создаётся при запуске
+└── scripts/
+    └── run_agent.py              # Точка входа
+
+
+requirements.txt
+    langgraph>=0.2.10
+langchain-openai>=0.2.5
+pydantic>=2.9.0
+python-dotenv>=1.0.0
+aiofiles>=24.0.0
+rich>=13.7.0
+neo4j>=5.19.0
+weaviate-client>=4.6.0
+# ... предыдущие зависимости ...
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+aiohttp>=3.9.0
+langsmith>=0.1.0
+
+
+
+.env.example
+OPENAI_API_KEY=sk-...
+NEO4J_URI=bolt://localhost:7687
+NEO4J_USER=neo4j
+NEO4J_PASSWORD=neocortex_dev
+WEAVIATE_URL=http://localhost:8080
+LOG_LEVEL=INFO
+MAX_ITERATIONS=3
+# ... предыдущие переменные ...
+
+# API & Auth
+VALID_API_KEYS=your-super-secret-key-1,your-super-secret-key-2
+JWT_SECRET=change-me-in-production
+HOST=0.0.0.0
+PORT=8000
+ENV=prod
+
+# Wearables
+OURA_TOKEN=your_oura_token
+WHOOP_CLIENT_ID=your_whoop_client_id
+WHOOP_CLIENT_SECRET=your_whoop_secret
+
+# Observability
+LANGSMITH_API_KEY=lsv2_...
+LANGSMITH_TRACING=true
+LANGSMITH_PROJECT=neocortex-agent
+
+
+neocortex-agent/
+├── ...
+├── src/
+│   ├── api/
+│   │   ├── __init__.py
+│   │   ├── main.py              # FastAPI app + endpoints
+│   │   ├── auth.py              # JWT + API-key middleware
+│   │   └── schemas.py           # Pydantic-схемы для API
+│   ├── utils/
+│   │   ├── prompts/
+│   │   │   ├── __init__.py
+│   │   │   ├── wuxing.py        # Промпты для У-Син
+│   │   │   ├── ego_stages.py    # Промпты для Лоэвинджер/Кеган
+│   │   │   └── shadow.py        # Промпты для Shadow-детекции
+│   │   └── wearables/
+│   │       ├── __init__.py
+│   │       ├── base.py          # Абстрактный клиент
+│   │       ├── oura.py          # Oura Cloud API v2
+│   │       ├── whoop.py         # Whoop API v4
+│   │       └── apple_health.py  # HealthKit через CloudKit (mock)
+│   └── blocks/
+│       └── b1_sensory.py        # Обновлён: wearables + prompt-router
+├── scripts/
+│   ├── run_api.py               # Запуск FastAPI-сервера
+│   └── test_wearables.py        # Тестовый скрипт для API wearables
+└── ...
+
+

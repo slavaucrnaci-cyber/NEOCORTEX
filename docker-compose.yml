@@ -1,0 +1,62 @@
+version: '3.9'
+services:
+  agent-api:
+    build: .
+    env_file: .env
+    depends_on:
+      - neo4j
+      - weaviate
+    ports: ["8000:8000"]
+    volumes:
+      - ./snapshots:/app/snapshots
+      - ./logs:/app/logs
+    command: ["python", "scripts/run_api.py"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ... neo4j и weaviate без изменений ...
+
+  # Опционально: LangSmith proxy для отладки
+  langsmith:
+    image: langchain/langsmith:latest
+    ports: ["8081:8080"]
+    environment:
+      - LANGSMITH_API_KEY=${LANGSMITH_API_KEY}
+    profiles: ["debug"]
+    __________
+
+
+    КАК ЗАПУСТИТЬ ПРОДАКШЕН
+    # 1. Клонирование и настройка
+git clone <repo> && cd neocortex-agent
+cp .env.example .env
+# Отредактируйте .env: API-ключи, токены wearables
+
+# 2. Запуск инфраструктуры
+docker compose up -d neo4j weaviate
+
+# 3. Установка зависимостей
+pip install -r requirements.txt
+
+# 4. Запуск API-сервера
+python scripts/run_api.py
+
+# 5. Проверка
+curl http://localhost:8000/health
+# Или откройте Swagger: http://localhost:8000/docs
+
+Пример запроса к API:
+curl -X POST http://localhost:8000/session \
+  -H "X-API-Key: your-super-secret-key-1" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "text": "Чувствую перегруз, проект горит. Не могу остановиться, но силы на исходе.",
+    "session_id": "sess_2026_001",
+    "wearable_provider": "oura",
+    "wearable_token": "oura_token_here"
+  }'
+
+  

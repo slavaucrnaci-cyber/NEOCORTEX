@@ -1,0 +1,9 @@
+from .wuxing import WUXING_CLASSIFIER_PROMPT
+from .ego_stages import EGO_STAGE_CLASSIFIER_PROMPT
+from .shadow import SHADOW_DETECTOR_PROMPT
+
+__all__ = [
+    "WUXING_CLASSIFIER_PROMPT",
+    "EGO_STAGE_CLASSIFIER_PROMPT", 
+    "SHADOW_DETECTOR_PROMPT"
+]

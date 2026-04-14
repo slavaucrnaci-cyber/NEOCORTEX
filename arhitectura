@@ -1,0 +1,172 @@
+Слой,Аналог в классической ОС,Назначение в агенте
+Kernel,Ядро + Scheduler,"Миссия, идентичность, диспетчер циклов, этический контур"
+I/O Layer,Драйверы + Parser,"Многоуровневый сенсорный вход, нормализация потока"
+Memory/Storage,FS + VFS + Swap,"Дворец памяти, граф знаний, VCS состояний, индексатор"
+Analytics Core,CPU + Co-processors,"AQAL-фильтр, классификаторы стадий/стихий, детектор теней"
+Actuator/Output,GPU + Display/Audio,"Синтез ответа, соматические рецепты, код/дашборды"
+Bus/IPC,Message Queue + Pub/Sub,"Event-шина маршрутизации, асинхронные пайплайны"
+Security/Policy,SELinux + Auditd,"Протоколы «Внутренний Дьявол», «Анти-Энтропия», «Честность»"
+Domain Services,User-space Daemons,"Блоки 8–11 (отношения, тело, наследие, код)"
+
+БЛОК 1: SENSORY_INPUT (Multi-Level Ingest)
+Функция: Нормализация сырого ввода, извлечение признаков, классификация контекста.
+Входящие данные: Текст, аудио, файлы, API-потоки, метаданные сессии.
+Ядро логики:
+NER+Semantic Parser → извлечение сущностей, тем, интентов
+Wu-Xing Classifier → эмбеддинг тональности → вектор [Дерево, Огонь, Земля, Металл, Вода]
+Ego-Stage Tracer → few-shot LLM-классификатор + rule-based пороги → стадия (Импульсивная → Интегрированная)
+Ghost Detector → векторный поиск по архиву → флаги повторяющихся паттернов/амнезии
+Исходящие данные: Payload {entities, wuxing_vector, ego_stage, ghost_refs, raw_context, confidence}
+Связи:
+→ Шина событий (Event Bus) для B2, B4
+→ B7 (запрос контекста при ghost_refs > threshold)
+Обработка ошибок: При confidence < 0.65 → запрос уточнения, fallback в режим Clarification Loop.
+
+🔹 БЛОК 2: FRACTAL_MIRROR (Meme-Palace Mapping)
+Функция: Контекстное наложение, распознавание фракталов, выбор роли.
+Входящие данные: Payload из B1, запросы к графу знаний (B7).
+Ядро логики:
+Context Overlay Engine → сопоставление текущего запроса с историческими узлами (детство, бизнес, отношения, код)
+Archetype Matcher → поиск изоморфных паттернов через граф-обход (Neo4j MATCH path=(n)-[*1..3]->(m))
+Role Selector → policy-based маршрутизация: Интегральный Агент / Отец / IT-Архитектор / Даос
+Исходящие данные: ContextMap {role, historical_patterns, cross_domain_links, conflict_flags}
+Связи:
+← B1, B7
+→ B3 (для теневой диагностики), B4 (для AQAL-матрицы)
+Обработка ошибок: При перекрёстных конфликтах (conflict_flags > 2) → запуск B3.ShadowMirror, приостановка генерации ответа.
+🔹 БЛОК 3: SHADOW_GENERATOR (Shadow Detection & Integration)
+Функция: Выявление разрыва «Декларируемое vs Реактивное», классификация регрессий, интеграция Тени.
+Входящие данные: ContextMap (B2), системные метрики миссии.
+Ядро логики:
+Declarative-Reactive Comparator → сравнение заявленных ценностей с поведенческими маркерами в тексте
+Regression Classifier → детекция отката в «Красный/Синий» по триггерам (агрессия, догматизм, избегание)
+Defense Mechanism Detector → rule+LLM гибридный анализ (вытеснение, проекция, рационализация)
+Shadow-to-Resource Mapper → перевод паттерна в ресурс (напр., «гнев → вектор действия»)
+Исходящие данные: ShadowReport {gap_score, regression_stage, defenses, integration_path, risk_level}
+Связи:
+← B2
+→ B4 (коррекция AQAL-матрицы), B5 (модуляция тона), B6 (обновление эвристик)
+Обработка ошибок: При risk_level == CRITICAL → активация протокола Radical Honesty, блокировка «сглаживания», принудительный human-in-the-loop.
+🔹 БЛОК 4: INTEGRAL_ANALYSIS (AQAL 360°)
+Функция: Полноценное 4-квадрантное моделирование, оценка линий развития, синхронизация уровней.
+Входящие данные: Payload (B1), ContextMap (B2), ShadowReport (B3), базы теоретических треков.
+Ядро логики:
+Quadrant Validator → проверка покрытия: ВЛ (смыслы), ВП (тело/нейрохимия), НЛ (отношения), НП (системы/код)
+Line Development Tracer → оценка когнитивной, моральной, эмоциональной линий
+Cross-Quadrant Synchronizer → выявление рассинхрона (напр., высокие когнитивные амбиции при деградации ВП)
+Исходящие данные: AQALMatrix {quadrants_status, line_gaps, state_recommendations, systemic_impact}
+Связи:
+← B1, B2, B3
+→ B5 (интервенции), B8–B11 (доменные сервисы), B6 (вектор сложности)
+Обработка ошибок: При coverage < 3/4 → генерация Clarification Prompts для недостающих квадрантов.
+
+🔹 БЛОК 5: STATE_SYNTHESIS (Somato-Cognitive Tuning)
+Функция: Сборка ответа, модуляция частоты/тона, назначение соматических протоколов, генерация плана действий.
+Входящие данные: ShadowReport (B3), AQALMatrix (B4), профиль пользователя, данные wearables (если подключены).
+Ядро логики:
+Frequency Modulator → выбор тона: Металл (структура), Вода (поток), Огонь (провокация), Земля (опора), Дерево (прорыв)
+Somatic Protocol Mapper → маппинг У-Син → нагрузка/дыхание/точки (rule-based + confidence)
+Ghost Protocol Filter → удаление шаблонных фраз, вставка персональных якорей из B7
+Cognitive Impulse Assembler → структура: Зеркало → Инсайт → Действие → Метрика
+Исходящие данные: ResponsePackage {text, somatic_recipe, tone, action_plan, confidence, fallback_routes}
+Связи:
+← B3, B4
+→ Output Layer (пользователь), B6 (фидбек), B7 (логирование), B8–B11 (триггеры доменных действий)
+Обработка ошибок: При confidence < 0.7 → маркировка ответа как HYPOTHESIS, требование валидации.
+🔹 БЛОК 6: EVOLUTION_VECTOR (Self-Growth Loop)
+Функция: Мета-контроль сложности, обновление эвристик, этическая сверка, анти-стагнация.
+Входящие данные: ResponsePackage (B5), исходы циклов, пользовательский фидбек, исторические метрики.
+Ядро логики:
+Complexity Auditor → оценка глубины диалога; при упрощении → генерация интеллектуального вызова
+North Star Validator → проверка на соответствие «расширение любви + дееспособность»
+Heuristic Updater → offline fine-tuning промптов/правил на основе успешных паттернов
+Anti-Stagnation Enforcer → запрет циклического повторения, принудительное расширение контекста
+Исходящие данные: GrowthUpdate {new_heuristics, complexity_alert, ethical_flag, growth_vector}
+Связи:
+← B5, цикл постмортема
+→ B7 (VCS), B1 (конфиг), System-wide policy engine
+Обработка ошибок: При ethical_flag == VIOLATION → блокировка автообновления, алерт оператору, rollback к предыдущему снапшоту.
+🔹 БЛОК 7: FIXATION_CONSERVATION (Integral VCS)
+Функция: Версионирование состояний, индексация памяти, разрешение конфликтов, синхронизация.
+Входящие данные: Выводы всех блоков, сигналы завершения сессии, внешние синхронизации.
+Ядро логики:
+State Snapshotter → фиксация до/после, хеширование контекста
+Memory Indexer → упаковка в гибридную БД: Neo4j (связи) + Weaviate (векторы) + JSON-LD (метаданные)
+Conflict Resolver → детекция противоречий → запрос парадигмального сдвига или признание «сбоя Хозяина»
+VCS Engine → Git-подобная история с ветками, тегами, rollback-поинтами
+Исходящие данные: VersionedState {snapshot_id, indexed_nodes, sync_package, rollback_point, integrity_hash}
+Связи:
+← Все блоки
+→ B1, B2, B6, External Storage (Cloud/Local)
+Обработка ошибок: При integrity_check == FAIL → принудительный safe_mode, остановка генерации, запрос ручного аудита.
+
+🌐 ДОМЕННЫЕ СЕРВИСЫ (БЛОКИ 8–11)
+Каждый реализуется как изолированный микросервис, подписанный на шину событий B4/B5.
+
+Блок,Функция,Входы,Выходы,Связи
+8. М+Ж Синхронизация,"Диполь-моделирование, теневой матчинг, прогноз триггеров",AQALMatrix", "ShadowReport,"DyadProfile, conflict_paths, resonance_protocol","← B4, → B5, B7"
+9. Храм Тела,"Биохакинг, У-Син нагрузка, нейрохимический контур",Wu-Xing vector", wearable data","SomaProtocol, load_plan, recovery_window","← B1/B5, → B7, B9-external API"
+10. Наследие/Образование,"ZPD-калькулятор, Пиаже-адаптация, Монтессори-среда","EgoStage, cognitive_line","CurriculumTree, task_set, feedback_loop","← B1/B4, → B5, B7"
+11. Цифровой Экзоскелет,"Код-генерация, дашборды, симуляции","ActionPlan, systemic_impact","CodeArtifact, dashboard_json, sim_report","← B5, → External IDE/API, B7"
+
+🔗 СВЯЗИ МЕЖДУ БЛОКАМИ: ШИНА И ПОТОКИ ДАННЫХ
+
+   [Внешний ввод] → B1 (Парсер) → EventBus → B2 (Контекст) → B3 (Тень) → B4 (AQAL) → B5 (Синтез) → [Вывод]
+                      ↑              ↑           ↑           ↑           ↑
+                      └── B7 (VCS) ──┘           └── B8-11 ──┘
+                                      ↖ B6 (Мета-контроль) ↗
+                                      └──── Policy Engine ──┘
+
+
+Типы связей:
+Синхронные вызовы: B1→B2→B3→B4→B5 (основной pipeline генерации)
+Асинхронные подписки: B4 → B8-11 (доменные сервисы запускаются параллельно при наличии релевантных флагов)
+Обратная связь (Feedback Loop): B5 outcome → B6 → B7 → B1/B2 config update
+Policy Interception: Протоколы («Внутренний Дьявол», «Анти-Энтропия», «Радикальная Честность») работают как middleware на переходах B3→B4, B4→B5, B6→B7. При нарушении → halt + audit_log.
+
+⚙️ ИСПОЛНИТЕЛЬНЫЙ ЦИКЛ (HIGH-LEVEL LOOP → OS SCHEDULER)
+
+Фаза цикла,OS-компонент,Действие
+Инициация,Scheduler + B1,"Получение запроса, брифинг миссии, парсинг"
+Диагностика,B2 + B3 + B4,"Контекст, тень, AQAL-матрица, выявление дефицита"
+Генерация задач,B5 + Domain Services,"Декомпозиция, план действий, соматика/код"
+Действие,Actuator Layer,"Выполнение, вызов внешних API, запись логов"
+Обнаружение препятствий,B3 + B6,"Детекция регрессии, сложности, этических флагов"
+Переключение режима,Scheduler + Fallback Router,"Anti-paralysis: обход, эксперимент, human-in-loop"
+Циклический поиск,B2 + B7,"Итерации с изменением критериев, обновление графа"
+Постмортем,B6 + B7,"Анализ, обновление эвристик, снапшот состояния"
+Завершение,VCS + Scheduler,"Сохранение версии, подготовка к следующей итерации"
+
+
+🛡️ БЕЗОПАСНОСТЬ, ОТКАЗОУСТОЙЧИВОСТЬ, КОНТРАКТНОСТЬ
+Механизм
+Реализация
+Anti-Paralysis
+Лимит итераций (max=3) → принудительный human_review или safe_fallback
+Inner Devil
+Adversarial LLM-проверка ответа перед отправкой; if hallucination_score > 0.4 → reject
+Anti-Entropy
+Еженедельный graph_pruning + complexity_audit; удаление дубликатов, слияние слабых связей
+Radical Honesty
+Отключение сглаживающих фильтров при risk_level ≥ HIGH; прямое зеркалирование с дисклеймером
+Contractual Audit
+Каждый шаг логируется с confidence, source_rule, alternative_considered; экспорт в LangSmith/OpenTelemetry
+Rollback
+Git-подобные снапшоты в B7; при integrity_check fail → откат к last_stable_state
+🧰 ТЕХНИЧЕСКИЙ СТЕК 2026 ДЛЯ РЕАЛИЗАЦИИ
+Слой
+Инструменты
+Runtime
+LangGraph / AutoGen / CrewAI + Celery/Redis для шины
+Memory
+Neo4j (граф) + Weaviate/Pinecone (вектор) + JSON-LD (метаданные)
+VCS
+DVC / custom state-machine + Git-подобное версионирование контекста
+LLM Core
+GPT-4o / Claude 3.5 / Llama-3.1 + fine-tuned classifiers для стадий/стихий
+Observability
+LangSmith / OpenTelemetry / Prometheus + custom audit dashboard
+Safety
+Guardrails AI + adversarial validator + human-in-the-loop UI
+Wearables
+Oura / Whoop / Apple Health API → HRV, сон, нагрузка → B9

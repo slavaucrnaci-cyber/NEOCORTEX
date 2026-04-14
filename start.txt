@@ -1,0 +1,102 @@
+git clone <repo> && cd neocortex-agent
+cp .env.example .env
+# Вставьте API-ключ в .env
+docker compose up -d neo4j weaviate
+pip install -r requirements.txt
+python scripts/run_agent.
+
+КАК РАСШИРЯТЬ (B2, B8–B11, LLM, Wearables)
+Компонент,Куда встраивать,Пример интеграции
+B2 Fractal Mirror,Добавить узел между b1 и b3,"workflow.add_node(""fractal_mirror"", b2.process)" + "workflow.add_edge(""sensory_input"", ""fractal_mirror"")"
+B8–B11 Доменные сервисы,Параллельные узлы после aqal_analysis,"workflow.add_node(""m_plus_z"", b8.process)" + "workflow.add_edge(""aqal_analysis"", ""m_plus_z"")"
+LLM Router,src/utils/llm_router.py,Обёртка над langchain-openai" с промптами для У-Син, стадий Эго, Shadow-аудита. Кеширование + fallback на локальную модель."
+Wearables API,b1 или b9,requests/aiohttp к Oura/Whoop/Apple Health → нормализация HRV/сна → инжекция в "AgentState[""bio_metrics""]"
+Neo4j/Weaviate,b7 + b2,При сохранении снапшота: "driver.execute_query(""MERGE..."")" + client.data_object.create() для индексации в векторе.
+
+⚙️ ПРОТОКОЛЫ БЕЗОПАСНОСТИ (ВСТРОЕНЫ)
+
+Anti-Paralysis: жёсткий лимит MAX_ITERATIONS=3 → принудительный human_review
+Contractual Audit: каждый снапшот содержит state_hash, timestamp, rollback_available=True
+Inner Devil: заготовка под adversarial-валидатор (можно добавить langchain.evaluation перед vcs_snapshot)
+Confidence Thresholds: если response.confidence < 0.65 → автоматическая пометка HYPOTHESIS в логе
+
+
+📦 ЧТО ДАЛЁЕ
+Замените заглушки в b1, b3, b4, b5 на вызовы вашей LLM-модели с промптами по спецификации.
+Подключите Neo4j/Weaviate в b7_vcs для графовой индексации и поиска ghost-паттернов.
+Добавьте b2_fractal как узел сопоставления текущего запроса с архивом Дворца Памяти.
+
+__________
+ Запуск адаптеров:
+
+ pip install python-telegram-bot slack-bolt
+# Задайте токены в .env
+python adapters/telegram_bot.py
+# или
+uvicorn adapters.slack_app:handler -p 3000
+
+________-
+еплой-команда.  Деплой-команда
+gcloud run deploy neocortex-api \
+  --source . \
+  --region europe-west1 \
+  --platform managed \
+  --allow-unauthenticated \
+  --port 8000 \
+  --memory 4Gi \
+  --cpu 2 \
+  --concurrency 80 \
+  --max-instances 10 \
+  --set-env-vars ENV=prod,LOG_LEVEL=info \
+  --set-secrets OPENAI_API_KEY=neocortex-openai-key:latest,VALID_API_KEYS=neocortex-api-keys:latest \
+  --use-http2 \
+  --websocket
+
+  _____⚠️ Важно для Cloud Run:
+Neo4j и Weaviate вынесите в managed-сервисы: Neo4j Aura, Weaviate Cloud, или Cloud SQL + pgvector.
+WebSocket-соединения имеют таймаут 1 час. Добавьте ping/pong в WSManager.
+Для Telegram/Slack используйте Cloud Run URL как AGENT_API_URL и AGENT_WS_URL.
+______
+
+🔑 2. ПОДГОТОВКА GCP (СЕКРЕТЫ + СЕРВИСНЫЙ АККАУНТ)
+# 1. Включите API
+gcloud services enable run.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com logging.googleapis.com cloudbuild.googleapis.com
+
+# 2. Создайте сервисный аккаунт
+gcloud iam service-accounts create neocortex-sa --display-name "Neocortex Agent SA"
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+  --member="serviceAccount:neocortex-sa@$PROJECT_ID.iam.gserviceaccount.com" \
+  --role="roles/secretmanager.secretAccessor"
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+  --member="serviceAccount:neocortex-sa@$PROJECT_ID.iam.gserviceaccount.com" \
+  --role="roles/logging.logWriter"
+
+# 3. Загрузите секреты в Secret Manager
+echo -n "sk-..." | gcloud secrets create neocortex-openai-key --data-file=-
+echo -n "prod-key-1,prod-key-2" | gcloud secrets create neocortex-api-keys --data-file=-
+echo -n "change-me-prod" | gcloud secrets create neocortex-jwt-secret --data-file=-
+echo -n "bolt://aura-uri" | gcloud secrets create neocortex-neo4j-uri --data-file=-
+
+_________
+🚀 3. ТОЧНАЯ КОМАНДА ДЕПЛОЯ
+gcloud run deploy neocortex-api \
+  --region europe-west4 \
+  --platform managed \
+  --allow-unauthenticated \
+  --port 8000 \
+  --memory 4Gi \
+  --cpu 4 \
+  --concurrency 80 \
+  --max-instances 10 \
+  --min-instances 1 \
+  --timeout 300 \
+  --use-http2 \
+  --no-cpu-throttling \
+  --service-account neocortex-sa@$PROJECT_ID.iam.gserviceaccount.com \
+  --set-env-vars ENV=prod,LOG_LEVEL=info,HOST=0.0.0.0,PORT=8000,MAX_ITERATIONS=3 \
+  --set-secrets OPENAI_API_KEY=neocortex-openai-key:latest,VALID_API_KEYS=neocortex-api-keys:latest,JWT_SECRET=neocortex-jwt-secret:latest,NEO4J_URI=neocortex-neo4j-uri:latest \
+  --vpc-egress private-ranges-only \
+  --cpu-boost
+
+  ___________
+  
